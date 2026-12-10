@@ -20,11 +20,11 @@
 ### 1.2 Ce que fait l'application (démo)
 
 | Route | Rendu observé | Capture |
-|---|---|---|
+| --- | --- | --- |
 | `/` | Titre « Olympic games app », bulle « Medals per Country », 2 KPI (5 pays, 3 JOs), pie chart. Le clic sur une part ouvre `/country/<nom>`. | [avant-dashboard.png](docs/screenshots/avant-dashboard.png) |
 | `/country/Italy` | Bulle « Italy », 3 KPI (3 / 96 / 1128), line chart des médailles par année (la ligne est grise car seul `backgroundColor` est défini), lien « Go back ». | [avant-country-italy.png](docs/screenshots/avant-country-italy.png) |
 | `/country/Foo` | **Page cassée** : bulle de titre vide, KPI à 0, graphe vide, aucun message. La console affiche `ERROR TypeError: Cannot read properties of undefined (reading 'country')`. | [avant-country-inconnu.png](docs/screenshots/avant-country-inconnu.png) |
-| `/` en mobile (390 px) | Le pie chart devient minuscule (`aspectRatio: 2.5` fixe) et les KPI sont à peine lisibles. | [avant-dashboard-mobile.png](docs/screenshots/avant-dashboard-mobile.png) |
+| `/` sur petit écran (500 px) | Le pie chart rétrécit fortement (`aspectRatio: 2.5` fixe, aucune règle responsive), et le titre « Olympic games app » et la ligne `<hr>` prennent de la place inutilement. | [avant-dashboard-mobile.png](docs/screenshots/avant-dashboard-mobile.png) |
 | `/nimporte-quoi` | Page « No corresponding page found » avec un lien retour : OK. | – |
 
 **Console et compilation :**
@@ -33,7 +33,7 @@
 
 ### 1.3 Arborescence d'origine
 
-```
+```text
 src/app/
 ├── app-routing.module.ts
 ├── app.module.ts
@@ -51,7 +51,7 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 #### Priorité haute
 
 | ID | Catégorie | Problème | Preuve | Impact |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | H1 | Placement | **Appels HTTP directement dans les composants**, et URL du mock dupliquée | `home.component.ts:12,22`, `country.component.ts:13,27` | Brancher une vraie API oblige à modifier chaque page. Le fichier JSON est re-téléchargé à chaque navigation. Impossible de mocker proprement. |
 | H2 | Typage | **`any` partout**, aucune interface alors que le modèle est connu | `home.component.ts:22,26,29,30` ; `country.component.ts:16,27,30,32,34-38` | Aucune aide du compilateur, ce qui produit des erreurs à l'exécution (cf. H4). Le `strict: true` de `tsconfig.json` est contourné. |
 | H3 | Observables | **Souscriptions jamais détruites**, et `subscribe` imbriqué qui dépend d'un effet de bord : `countryName` est assigné dans le callback de `paramMap` puis lu dans celui de `http.get` | `country.component.ts:25-27`, `home.component.ts:22` | Fuite mémoire. Si le paramètre de route change sans recréer le composant, la page ne se met pas à jour. La signature `subscribe(next, error)` est dépréciée en RxJS 7. |
@@ -62,7 +62,7 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 #### Priorité moyenne
 
 | ID | Catégorie | Problème | Preuve | Impact |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | M1 | Duplication | **Bloc d'en-tête copié-collé** (titre + liste de KPI) entre les deux pages | `home.component.html:3-18` vs `country.component.html:1-20` | Chaque évolution du design doit être faite deux fois. C'est exactement le `HeaderComponent` demandé par la spec. |
 | M2 | Structure | **Composants « fourre-tout »** : récupération, agrégation, configuration du graphe et navigation dans la même classe (violation du principe de responsabilité unique) | `home.component.ts:21-68`, `country.component.ts:24-66` | Code difficile à tester et à faire évoluer. Les graphes ne sont pas réutilisables. |
 | M3 | Bug / UX | **Erreur stockée mais jamais affichée** | `home.component.ts:16,36`, `country.component.ts:19,43` ; aucun usage dans les templates | En cas d'échec réseau, l'utilisateur voit une page vide. |
@@ -74,7 +74,7 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 #### Priorité basse
 
 | ID | Catégorie | Problème | Preuve | Impact |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | B1 | Code mort | `console.log` qui dumpe tout le JSON, plus un `console.log` d'erreur | `home.component.ts:24,35` | Bruit en console et fuite d'informations en production. |
 | B2 | Code mort | `Router` injecté mais inutilisé, constructeur vide, fichiers SCSS vides | `country.component.ts:3,21` ; `not-found.component.ts:10` ; `app.component.scss`, `home.component.scss` | Bruit et imports inutiles. |
 | B3 | Tests | Specs cassées : test d'un `title` qui n'existe pas, pas de provider `HttpClient`, `describe('DetailComponent')` mal nommé | `app.component.spec.ts:23-34` ; `home.component.spec.ts:11` ; `country.component.spec.ts:6,12` | `ng test` échoue, ce qui empêche toute CI. |
@@ -99,7 +99,7 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 ### 2.1 Blocs logiques identifiés
 
 | Bloc | Responsabilité | Exemples |
-|---|---|---|
+| --- | --- | --- |
 | **Pages** (conteneurs) | Liées à une route. Elles récupèrent les données via le service, préparent ce qu'il faut afficher et gèrent la navigation. | Dashboard, Détail pays, Not found |
 | **Components** (présentation) | Composants réutilisables. Ils ne reçoivent que des `@Input`, émettent des `@Output`, n'injectent aucun service de données et n'ont aucun accès HTTP. | En-tête (titre + KPI), pie chart, line chart |
 | **Services** | Point d'accès **unique** aux données (aujourd'hui le mock JSON, demain l'API REST). | `DataService` |
@@ -108,7 +108,7 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 
 ### 2.2 Arborescence cible
 
-```
+```text
 src/app/
 ├── components/                      ← composants de présentation réutilisables
 │   ├── header/                      HeaderComponent        (titre + liste d'indicateurs)
@@ -138,7 +138,7 @@ L'arborescence est **volontairement plate** (un seul niveau par catégorie) : 3 
 ### 2.3 Déplacement « virtuel » des fichiers et du code
 
 | Origine (starter) | Destination | Remarque |
-|---|---|---|
+| --- | --- | --- |
 | `pages/home/home.component.*` | `pages/dashboard/dashboard.component.*` | Renommé pour coller à la spec (`DashboardPage`). |
 | `pages/country/country.component.*` | `pages/country-detail/country-detail.component.*` | Renommé (`CountryDetailPage`). |
 | `pages/not-found/*` | `pages/not-found/*` | Inchangé (nettoyage du constructeur et des styles). |
@@ -198,7 +198,7 @@ flowchart TD
 ### 2.5 Design patterns retenus
 
 | Pattern | Où | Pourquoi / gain |
-|---|---|---|
+| --- | --- | --- |
 | **Singleton** | `DataService` avec `@Injectable({ providedIn: 'root' })` | Une seule instance partagée par toute l'application, donc un seul point de contact avec le back-end. Avec un cache `shareReplay(1)`, le JSON n'est téléchargé **qu'une fois**, même en naviguant entre les pages. |
 | **Séparation conteneur / présentation** (Smart / Dumb components) | `pages/` vs `components/` | Les pages savent *d'où* viennent les données ; les composants savent seulement *comment* les afficher. Les composants deviennent réutilisables (le header sert sur deux pages) et faciles à tester. |
 | **Observer** (RxJS) | `DataService` renvoie des `Observable` ; les pages s'abonnent | Les données asynchrones (HTTP aujourd'hui, API demain) sont traitées de la même façon. Le `switchMap` sur `paramMap` remplace le `subscribe` imbriqué. La destruction est garantie par `takeUntilDestroyed()`. |
@@ -218,3 +218,49 @@ flowchart TD
 - Pas de store (NgRx, signals store) : un service + RxJS suffit pour des données en lecture seule.
 - Pas de dossier `core/` ou `shared/` : `components/`, `pages/`, `services/` et `models/` sont explicites.
 - On reste en **NgModule** (comme le starter et le cours). Une migration vers les composants *standalone* reste possible plus tard sans changer l'arborescence.
+
+---
+
+## 3. Bilan : correspondance problème → résolution
+
+> Rempli après le refactoring (étapes 3 et 4) pour garder la cohérence entre ces notes, le code et [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+**Mesure objective** : à l'ajout d'ESLint (`no-explicit-any`, `no-console`), `ng lint` remontait **29 erreurs** sur le starter. Après refactoring : **0 erreur**.
+
+| ID | Résolution | Où |
+| --- | --- | --- |
+| H1 | Plus aucun `HttpClient` dans les composants. Un seul `DataService` (singleton, cache `shareReplay(1)`). L'URL est dans `environment.olympicsUrl`. | `services/data.service.ts`, `environments/` |
+| H2 | Interfaces `Olympic`, `Participation`, `Indicator`. Zéro `any`, vérifié par ESLint. | `models/` |
+| H3 | `paramMap` → `switchMap` → `getOlympicById()` (plus de `subscribe` imbriqué). `takeUntilDestroyed(destroyRef)` sur chaque souscription. Forme `subscribe({ next, error })`. | `pages/*/` |
+| H4 | Pays inconnu ou id non numérique → redirection vers `/not-found`, testée en unitaire. | `country-detail.component.ts`, [apres-country-inconnu.png](docs/screenshots/apres-country-inconnu.png) |
+| H5 | Canvas via `@ViewChild` (plus d'id global). `chart.destroy()` dans `ngOnDestroy` et avant chaque re-rendu. | `components/medals-*-chart/` |
+| H6 | Route `country/:id`. Le clic sur le pie émet l'`id` du pays. | `app-routing.module.ts` |
+| M1 | `HeaderComponent` réutilisé par les deux pages (titre + `@for` sur les indicateurs). | `components/header/` |
+| M2 | Pages = conteneurs. Composants = présentation. Calculs = `utils/`. Données = `services/`. | toute l'arborescence |
+| M3 | Message d'erreur affiché (`role="alert"`). | templates des pages |
+| M4 | Calculs numériques purs (`reduce` sur des `number`), noms explicites. | `utils/olympic-stats.utils.ts` |
+| M5 | `<canvas role="img" [attr.aria-label]>` avec une description textuelle des données. | composants graphes |
+| M6 | `styles.scss` réduit aux règles globales. Styles du header encapsulés. Variables SCSS partagées. | `styles.scss`, `styles/_variables.scss` |
+| M7 | Constantes nommées (couleurs, ratios, libellés) en tête de fichier, palette SCSS. | composants graphes, `_variables.scss` |
+| B1 | `console.log` supprimés (règle ESLint `no-console`). | – |
+| B2 | Injections, constructeurs et SCSS vides supprimés. | – |
+| B3 | `ng test` réparé (le `src/test.ts` à base de `require.context` était incompatible avec Angular 18). **16 tests** passent. | `angular.json`, `*.spec.ts` |
+| B4 | README réécrit. | `README.md` |
+| B5 | `buildTarget`, ESLint ajouté, `target: ES2022` : `ng serve` et `ng build` sans warning. | `angular.json`, `tsconfig.json` |
+| B6 | Non traité (hors périmètre, aucun impact fonctionnel). | – |
+| B7 | Libellés alignés sur la maquette (« Dates », « Medals »). Focus visible. `aria-label` sur les liens retour. Contraste du texte secondaire relevé (`#595959`). | – |
+
+### Captures après refactoring
+
+| Route | Capture |
+| --- | --- |
+| `/` | [apres-dashboard.png](docs/screenshots/apres-dashboard.png) |
+| `/country/1` | [apres-country-italy.png](docs/screenshots/apres-country-italy.png) |
+| `/country/999` → `/not-found` | [apres-country-inconnu.png](docs/screenshots/apres-country-inconnu.png) |
+| `/` petit écran (500 px) | [apres-dashboard-mobile.png](docs/screenshots/apres-dashboard-mobile.png) |
+
+### Reste à faire (exercice suivant : implémentation UI)
+
+- Responsive complet (grilles 12 / 8 / 4 colonnes de la spec).
+- États *loading* (squelettes) et *empty* (« Aucune donnée »).
+- Gestion des données manquantes ou incomplètes dans le JSON.

@@ -1,29 +1,55 @@
-# OlympicGamesStarter
+# TéléSport : Jeux Olympiques
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
+Application Angular qui permet de visualiser les performances des pays aux Jeux olympiques :
 
-Don't forget to install your node_modules before starting (`npm install`).
+- **Dashboard** (`/`) : nombre de pays, nombre d'éditions des JO et pie chart du total de médailles par pays. Un clic sur un pays ouvre sa page détail.
+- **Détail pays** (`/country/:id`) : nombre de participations, total de médailles, total d'athlètes, et courbe des médailles par édition. Un id inconnu redirige vers `/not-found`.
 
-## Development server
+## Prérequis
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- Node.js 18.19+ ou 20.x LTS (versions supportées par Angular 18)
+- npm
 
-## Build
+## Installation
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm install
+```
 
-## Where to start
+## Scripts
 
-As you can see, an architecture has already been defined for the project. It is just a suggestion, you can choose to use your own. The predefined architecture includes (in addition to the default angular architecture) the following:
+| Commande | Effet |
+| --- | --- |
+| `npm start` (`ng serve`) | Serveur de développement sur <http://localhost:4200>, rechargé à chaque modification |
+| `npm run build` (`ng build`) | Build de production dans `dist/olympic-games-starter` |
+| `npm run lint` (`ng lint`) | ESLint : interdit notamment `any` et `console.log` |
+| `npm test` (`ng test`) | Tests unitaires Karma/Jasmine (`ng test --watch=false --browsers=ChromeHeadless` en CI) |
 
-- `components` folder: contains every reusable components
-- `pages` folder: contains components used for routing
-- `core` folder: contains the business logic (`services` and `models` folders)
+## Structure
 
-I suggest you to start by understanding this starter code. Pay an extra attention to the `app-routing.module.ts` and the `olympic.service.ts`.
+```text
+src/app/
+├── components/   composants de présentation réutilisables (header, graphes)
+├── pages/        composants routés : dashboard, country-detail, not-found
+├── services/     DataService : point d'accès unique aux données
+├── models/       interfaces TypeScript (Olympic, Participation, Indicator)
+└── utils/        fonctions de calcul pures (totaux, éditions, tris)
+```
 
-Once mastered, you should continue by creating the typescript interfaces inside the `models` folder. As you can see I already created two files corresponding to the data included inside the `olympic.json`. With your interfaces, improve the code by replacing every `any` by the corresponding interface.
+Les détails (rôle de chaque composant, flux de données, préparation au back-end) sont dans [`ARCHITECTURE.md`](ARCHITECTURE.md). L'analyse du starter code et la justification des choix sont dans [`notes-architecture.md`](notes-architecture.md).
 
-You're now ready to implement the requested features.
+## Décisions techniques
 
-Good luck!
+- **NgModule conservé** (comme le starter) ; les composants sont générés avec `ng g c … --standalone=false`.
+- **DataService singleton** (`providedIn: 'root'`) avec un cache `shareReplay(1)`. Les données viennent de `assets/mock/olympic.json` via `environment.olympicsUrl`, ce qui permet de passer à une API REST en ne modifiant que le service et l'environnement.
+- **Séparation conteneur / présentation** : les pages récupèrent les données, les composants les affichent.
+- **Route `/country/:id`** (id numérique) plutôt que le nom du pays : URL stable, alignée sur une future ressource REST.
+- **Observables détruits** avec `takeUntilDestroyed`. **Graphes Chart.js détruits** dans `ngOnDestroy`.
+- **Typage strict** : `strict` + `strictTemplates`, et zéro `any` contrôlé par ESLint.
+
+## Limites actuelles
+
+- Les données sont simulées (fichier JSON statique) ; aucune persistance côté serveur.
+- Le responsive est basique : les grilles 12 / 8 / 4 colonnes de la spécification sont prévues dans l'itération suivante.
+- Les états *loading* (squelette) et *empty* (« Aucune donnée ») ne sont pas encore affichés. Seule l'erreur de chargement l'est.
+- Le détail par sport est hors périmètre (version ultérieure).
