@@ -1,0 +1,13 @@
+<header class="page-header">
+  <h1 class="page-header__title">{{ title }}</h1>
+  @if (indicators.length > 0) {
+    <ul class="page-header__indicators">
+      @for (indicator of indicators; track indicator.label) {
+        <li class="indicator">
+          <span class="indicator__label">{{ indicator.label }}</span>
+          <span class="indicator__value">{{ indicator.value }}</span>
+        </li>
+      }
+    </ul>
+  }
+</header>

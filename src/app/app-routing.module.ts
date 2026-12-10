@@ -1,27 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
+import { CountryDetailComponent } from './pages/country-detail/country-detail.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { CountryComponent } from "./pages/country/country.component";
 
 const routes: Routes = [
-  {
-    path: '',
-    component: HomeComponent,
-  },
-  {
-    path : 'country/:countryName',
-    component : CountryComponent
-  },
-
-  {
-    path : 'not-found',
-    component : NotFoundComponent
-  },
-  {
-    path: '**',
-    component: NotFoundComponent,
-  },
+  { path: '', component: DashboardComponent, title: 'Olympic Games - Dashboard' },
+  { path: 'country/:id', component: CountryDetailComponent, title: 'Olympic Games - Country' },
+  { path: 'not-found', component: NotFoundComponent, title: 'Olympic Games - Not found' },
+  { path: '**', component: NotFoundComponent, title: 'Olympic Games - Not found' },
 ];
 
 @NgModule({

@@ -1,0 +1,47 @@
+@use '../../../styles/variables' as *;
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 8px;
+
+  &__title {
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: $color-primary;
+    color: $color-on-primary;
+    font-size: 1.5rem;
+    font-weight: normal;
+  }
+
+  &__indicators {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid $color-primary;
+  border-radius: 10px;
+
+  &__label {
+    color: $color-text-muted;
+  }
+
+  &__value {
+    font-weight: bold;
+    color: $color-text;
+  }
+}

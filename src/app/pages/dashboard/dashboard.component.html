@@ -1,0 +1,12 @@
+<main class="page">
+  <app-header [title]="title" [indicators]="indicators" />
+  <p class="page__intro">
+    Discover the medals won by each country at the Olympic Games. Select a country in the chart to see its details.
+  </p>
+
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  } @else if (olympics.length > 0) {
+    <app-medals-pie-chart [olympics]="olympics" (countrySelected)="onCountrySelected($event)" />
+  }
+</main>

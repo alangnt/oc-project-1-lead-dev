@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 
+/** Coquille de l'application : affiche la page correspondant à la route courante. */
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
-
-}
+export class AppComponent {}

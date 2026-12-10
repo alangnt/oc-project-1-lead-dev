@@ -1,0 +1,12 @@
+<main class="page">
+  @if (errorMessage) {
+    <p class="error-message" role="alert">{{ errorMessage }}</p>
+  } @else if (country) {
+    <app-header [title]="country.country" [indicators]="indicators" />
+    <app-medals-line-chart [participations]="country.participations" />
+  }
+
+  <nav class="page__nav">
+    <a class="back-link" routerLink="/" aria-label="Back to the dashboard">Back</a>
+  </nav>
+</main>
