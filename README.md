@@ -7,7 +7,7 @@ Application Angular qui permet de visualiser les performances des pays aux Jeux 
 
 ## Prérequis
 
-- Node.js 18.19+ ou 20.x LTS (versions supportées par Angular 18)
+- Node.js 20.x LTS (version supportée par Angular 18, fixée dans `.nvmrc` : `nvm install && nvm use`)
 - npm
 
 ## Installation
