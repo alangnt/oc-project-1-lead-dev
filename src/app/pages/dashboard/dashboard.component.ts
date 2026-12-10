@@ -1,13 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Indicator } from '../../models/indicator.model';
 import { Olympic } from '../../models/olympic.model';
+import { DataService } from '../../services/data.service';
 import { getEditionCount, sortByCountryName } from '../../utils/olympic-stats.utils';
-
-// Temporaire : l'accès aux données sera déplacé dans DataService (étape suivante).
-const OLYMPICS_URL = './assets/mock/olympic.json';
 
 /** Page d'accueil : KPI globaux et pie chart des médailles par pays. */
 @Component({
@@ -21,14 +18,14 @@ export class DashboardComponent implements OnInit {
   errorMessage?: string;
 
   constructor(
-    private readonly http: HttpClient,
+    private readonly dataService: DataService,
     private readonly router: Router,
     private readonly destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
-    this.http
-      .get<Olympic[]>(OLYMPICS_URL)
+    this.dataService
+      .getOlympics()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (olympics) => this.displayOlympics(olympics),

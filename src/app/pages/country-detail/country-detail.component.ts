@@ -1,14 +1,11 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 import { Indicator } from '../../models/indicator.model';
 import { Olympic } from '../../models/olympic.model';
+import { DataService } from '../../services/data.service';
 import { getParticipationCount, getTotalAthletes, getTotalMedals } from '../../utils/olympic-stats.utils';
-
-// Temporaire : l'accès aux données sera déplacé dans DataService (étape suivante).
-const OLYMPICS_URL = './assets/mock/olympic.json';
 
 /** Page détail d'un pays : KPI du pays et évolution de ses médailles. */
 @Component({
@@ -21,7 +18,7 @@ export class CountryDetailComponent implements OnInit {
   errorMessage?: string;
 
   constructor(
-    private readonly http: HttpClient,
+    private readonly dataService: DataService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly destroyRef: DestroyRef,
@@ -31,9 +28,7 @@ export class CountryDetailComponent implements OnInit {
     this.route.paramMap
       .pipe(
         map((params) => Number(params.get('id'))),
-        switchMap((id) =>
-          this.http.get<Olympic[]>(OLYMPICS_URL).pipe(map((olympics) => olympics.find((olympic) => olympic.id === id))),
-        ),
+        switchMap((id) => this.dataService.getOlympicById(id)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
