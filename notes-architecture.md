@@ -91,3 +91,130 @@ Il n'y a **ni `components/`, ni `services/`, ni `models/`**, alors que le `READM
 - **Duplication** : l'en-tête « titre + indicateurs » est identique sur les deux pages. C'est le candidat idéal pour un composant réutilisable piloté par `@Input`.
 - **Graphes** : Chart.js est manipulé « à la main » dans les pages. L'isoler dans des composants de présentation règle à la fois la duplication, le cycle de vie (`destroy()`) et la sélection du canvas (`@ViewChild` au lieu d'un id global).
 - **Outillage / docs** : sans linter ni README fiable, la dette reviendra. Je compte ajouter ESLint pour interdire `any` et `console.log` automatiquement.
+
+---
+
+## 2. Architecture cible proposée
+
+### 2.1 Blocs logiques identifiés
+
+| Bloc | Responsabilité | Exemples |
+|---|---|---|
+| **Pages** (conteneurs) | Liées à une route. Elles récupèrent les données via le service, préparent ce qu'il faut afficher et gèrent la navigation. | Dashboard, Détail pays, Not found |
+| **Components** (présentation) | Composants réutilisables. Ils ne reçoivent que des `@Input`, émettent des `@Output`, n'injectent aucun service de données et n'ont aucun accès HTTP. | En-tête (titre + KPI), pie chart, line chart |
+| **Services** | Point d'accès **unique** aux données (aujourd'hui le mock JSON, demain l'API REST). | `DataService` |
+| **Models** | Interfaces TypeScript qui décrivent les données. | `Olympic`, `Participation`, `Indicator` |
+| **Utils** | Fonctions **pures** de calcul (totaux, nombre d'éditions, tri), sans état ni dépendance Angular. | `getTotalMedals()`, `getEditionCount()` |
+
+### 2.2 Arborescence cible
+
+```
+src/app/
+├── components/                      ← composants de présentation réutilisables
+│   ├── header/                      HeaderComponent        (titre + liste d'indicateurs)
+│   ├── medals-pie-chart/            MedalsPieChartComponent (médailles par pays, clic → id)
+│   └── medals-line-chart/           MedalsLineChartComponent (médailles par édition)
+├── pages/                           ← composants routés (conteneurs)
+│   ├── dashboard/                   DashboardComponent      (route "")
+│   ├── country-detail/              CountryDetailComponent  (route "country/:id")
+│   └── not-found/                   NotFoundComponent       (routes "not-found" et "**")
+├── services/
+│   └── data.service.ts              DataService (providedIn: 'root')
+├── models/
+│   ├── olympic.model.ts             interface Olympic
+│   ├── participation.model.ts       interface Participation
+│   └── indicator.model.ts           interface Indicator { label, value }
+├── utils/
+│   └── olympic-stats.utils.ts       calculs purs (totaux, éditions, tri)
+├── app-routing.module.ts
+├── app.module.ts
+└── app.component.*                  coquille : <router-outlet>
+src/environments/environment*.ts     olympicsUrl (URL des données : mock aujourd'hui, API demain)
+src/assets/mock/olympic.json         « réponse backend » simulée
+```
+
+L'arborescence est **volontairement plate** (un seul niveau par catégorie) : 3 pages, 3 composants et 1 service ne justifient ni modules « feature », ni dossier `core/` ou `shared/`. La clarté prime.
+
+### 2.3 Déplacement « virtuel » des fichiers et du code
+
+| Origine (starter) | Destination | Remarque |
+|---|---|---|
+| `pages/home/home.component.*` | `pages/dashboard/dashboard.component.*` | Renommé pour coller à la spec (`DashboardPage`). |
+| `pages/country/country.component.*` | `pages/country-detail/country-detail.component.*` | Renommé (`CountryDetailPage`). |
+| `pages/not-found/*` | `pages/not-found/*` | Inchangé (nettoyage du constructeur et des styles). |
+| Bloc titre + KPI de `home.component.html` et `country.component.html` | `components/header/` | Supprime la duplication M1. |
+| `buildPieChart()` de `home.component.ts` | `components/medals-pie-chart/` | Le clic émet un `@Output` (id du pays), la page navigue. |
+| `buildChart()` de `country.component.ts` | `components/medals-line-chart/` | Cycle de vie Chart.js géré (`destroy()`). |
+| `this.http.get(...)` dans les deux pages | `services/data.service.ts` | Plus aucun `HttpClient` dans les composants. |
+| Calculs `reduce` / `Set` dans les pages | `utils/olympic-stats.utils.ts` | Fonctions pures, réutilisables et testables. |
+| Objets `any` | `models/*.model.ts` | Typage strict, zéro `any`. |
+| `.center` / `.split` dans `styles.scss` | `components/header/header.component.scss` | Styles encapsulés (pas de fuite globale). |
+| URL `./assets/mock/olympic.json` (×2) | `environments/environment*.ts` | Une seule source, remplaçable par l'URL de l'API. |
+
+### 2.4 Schéma
+
+```mermaid
+flowchart TD
+    subgraph Routing["app-routing.module.ts"]
+        R1["/"] --> Dashboard
+        R2["/country/:id"] --> CountryDetail
+        R3["/not-found, **"] --> NotFound
+    end
+
+    subgraph Pages["pages/ (conteneurs)"]
+        Dashboard[DashboardComponent]
+        CountryDetail[CountryDetailComponent]
+        NotFound[NotFoundComponent]
+    end
+
+    subgraph Components["components/ (présentation)"]
+        Header[HeaderComponent]
+        Pie[MedalsPieChartComponent]
+        Line[MedalsLineChartComponent]
+    end
+
+    subgraph Data["services/ + models/ + utils/"]
+        DataService["DataService<br/>(singleton, providedIn: 'root')"]
+        Utils[olympic-stats.utils.ts]
+        Models[(Olympic / Participation / Indicator)]
+    end
+
+    Dashboard --> Header
+    Dashboard --> Pie
+    CountryDetail --> Header
+    CountryDetail --> Line
+    Pie -- "@Output countrySelected(id)" --> Dashboard
+    CountryDetail -- "id invalide → /not-found" --> NotFound
+
+    Dashboard -- "getOlympics()" --> DataService
+    CountryDetail -- "getOlympicById(id)" --> DataService
+    Dashboard -.-> Utils
+    CountryDetail -.-> Utils
+
+    DataService -- "HttpClient GET environment.olympicsUrl" --> Mock[("assets/mock/olympic.json")]
+    DataService -. "demain : même interface" .-> API[("API REST")]
+```
+
+### 2.5 Design patterns retenus
+
+| Pattern | Où | Pourquoi / gain |
+|---|---|---|
+| **Singleton** | `DataService` avec `@Injectable({ providedIn: 'root' })` | Une seule instance partagée par toute l'application, donc un seul point de contact avec le back-end. Avec un cache `shareReplay(1)`, le JSON n'est téléchargé **qu'une fois**, même en naviguant entre les pages. |
+| **Séparation conteneur / présentation** (Smart / Dumb components) | `pages/` vs `components/` | Les pages savent *d'où* viennent les données ; les composants savent seulement *comment* les afficher. Les composants deviennent réutilisables (le header sert sur deux pages) et faciles à tester. |
+| **Observer** (RxJS) | `DataService` renvoie des `Observable` ; les pages s'abonnent | Les données asynchrones (HTTP aujourd'hui, API demain) sont traitées de la même façon. Le `switchMap` sur `paramMap` remplace le `subscribe` imbriqué. La destruction est garantie par `takeUntilDestroyed()`. |
+| **Injection de dépendances** | Les pages reçoivent `DataService`, `Router` et `ActivatedRoute` via le constructeur | Découplage, et possibilité de fournir un faux service en test. |
+
+### 2.6 Préparation à l'intégration d'un back-end
+
+- **Tous les accès aux données passent par `services/`**. Aucun composant ne connaît l'URL ni `HttpClient`.
+- L'URL vient de `environment.olympicsUrl`. Pour passer à l'API REST, on change l'URL (voire on ajoute un `getOlympicById` qui appelle `GET /olympics/:id`) **sans toucher aux pages ni aux composants**.
+- Les **interfaces** (`models/`) forment le contrat avec le back-end. Si l'API renvoie un format différent, on l'adapte dans le service (mapping) et le reste de l'application ne bouge pas.
+- La route utilise un **id numérique**, aligné sur une ressource REST.
+- La gestion d'erreur (`subscribe({ error })`) est déjà en place dans les pages : elle servira telle quelle pour les erreurs réseau réelles.
+
+### 2.7 Ce que je ne fais pas (pour éviter la sur-structuration)
+
+- Pas de modules « feature » ni de lazy loading : deux pages seulement.
+- Pas de store (NgRx, signals store) : un service + RxJS suffit pour des données en lecture seule.
+- Pas de dossier `core/` ou `shared/` : `components/`, `pages/`, `services/` et `models/` sont explicites.
+- On reste en **NgModule** (comme le starter et le cours). Une migration vers les composants *standalone* reste possible plus tard sans changer l'arborescence.
