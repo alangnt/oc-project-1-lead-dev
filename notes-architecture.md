@@ -24,7 +24,9 @@
   - Consider using it only once in a service file along with the Http calls
 - Unused errors
   - Consider either displaying the error message to the user, or handle errors
-- Charts are never destroyed
+- Charts are never destroyed, so building a second one on the same canvas throws an error
+  - Consider calling `chart?.destroy()` before generating another one
+  - Destroy the chart in a `ngOnDestroy`, so it destroys it on leaving the page
 - Unused import `Router` in `country.component.ts`
 - Obsolete `README` file
   - Update it with what the project really has/does
@@ -32,8 +34,6 @@
   - Remove unused packages
 - Incorrect country unhandled
   - Handle errors, point to `not-found`
-- No accessibility - Cannot navigate the website without the mouse
-  - Consider adding more accessbility
 - Unused `.heading` class in `src/styles.scss`
   - Either add a heading if relevant, or remove the class
 - Redundant definition of `.center` in `not-found`
@@ -41,5 +41,13 @@
   - Delete the `.center` in `not-found` if not necessary
 - Unused `pipe()` across both pages
   - Either use it to format the received data or remove them
-- Use of two `subscribe` calls, and the second call depends on the first
+- Use of two `subscribe` calls, and the second call depends on the first, but since it's an Http call, it will never catch the new changes except on reload
+  - Consider using a `switchMap` on the `route` subscription so it does an Http call every time its value changes
 - Unnecessary type conversion on athlete and medal counts in `country.component.ts` - type in JSON is already a number
+  - Consider summing the numbers directly
+- Use of `{{ pieChart }}` and `{{ lineChart }}` between `canvas` tags
+  - Consider removing them so we don't end up with a screen reader reading out "object Object"
+- Unable to read charts data from a screen reader and access countries data from the keyboard
+  - Consider adding a list of links for each of the Pie chart's countries and their medals count from the homepage, to be able to both read them out and access them easily with the keyboard
+- Deprecated `subscribe` signatures (callbacks passed by position)
+  - Consider moving to a modern object with named keys: `next:` and `error:`
