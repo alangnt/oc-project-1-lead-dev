@@ -56,7 +56,7 @@
 
 ## Proposed Architecture
 
-Angular projects benefit from a commonly used architecture, prone to a constant scaling over time.
+This architecture groups files by role, which is a common approach in Angular projects. It makes it easy to know where to find a file or add a new one, and it suits an app of this size. If the app grows a lot, we could group files by feature instead.
 
 Here's my proposed architecture:
 
@@ -74,16 +74,20 @@ Would contain all reusable components, like the `split` containers in both `home
 
 2. Pages
 
-Would contain all pages. I define a page as a component that is defined in the `app-routing.module.ts` file.
+Would contain all pages. I define a page as one folder per available URL.
 
 3. Services
 
-Would contain API calls and regroup them into reusable functions.
+Would contain API calls, as well as the calculations made on the data they return (totals, number of Olympics participations,...). Pages only display the results: they don't need to know how the JSON is structured or how the totals are worked out. If the data changes, we only update the service.
 
 4. Models
 
-Would contain types used in the project.
+Would contain types used in the project that come from the backend.
 
 ### Why not a `modules` folder?
 
-As we migrate to a new version of Angular, we'll be moving away from `NgModules` to Angular's modern standalone setup with root-provided services using `providedIn: 'root'`
+As we migrate to a new version of Angular, we'll be moving away from `NgModules` to Angular's modern standalone setup with root-provided services (don't forget to add `providedIn: 'root'`).
+
+### Why aren't we keeping the `core` folder?
+
+It's easier to keep the `services` and `models` in root of the `src/app` folder. It means a flatter hierarchy and shorter imports, while being less ambiguous.
