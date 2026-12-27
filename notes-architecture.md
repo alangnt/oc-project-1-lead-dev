@@ -86,4 +86,4 @@ Would contain types used in the project.
 
 ### Why not a `modules` folder?
 
-Modules are deprecated. As we migrate to a new version of Angular, the modules will be removed in favor of services files.
+As we migrate to a new version of Angular, we'll be moving away from `NgModules` to Angular's modern standalone setup with root-provided services using `providedIn: 'root'`
