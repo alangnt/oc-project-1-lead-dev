@@ -1,18 +1,45 @@
 # Identified issues
 
-- Stale `.gitkeep` in `src/app/assets`
+- Stale `.gitkeep` in `src/assets`
 - Project is under Angular 18, who has a lot vulnerabilities
   - Consider updating to Angular 21/22
-- Spec files are still default, they don't test anything
+- Pages spec files are still default, they don't test anything
   - Consider adding relevant tests
-- In `src/assets/images`, `teleSport.png` is 168k
-  - Consider using a `.webp` file instead
+- Obsolete `app` spec file
+  - Update it
+- In `src/assets/images`, `teleSport.png` is 168K and not used across the website
+  - Either use it or delete the image
+  - Consider using a `.webp` file instead if we use it
 - `console.log`s left in the project. 
   - Good for development, don't forget to remove them
 - The Http calls happen in the components
   - Consider creating a service that will handle calls
   - Once it's done, use signals/computed to fetch the data
-- Redundant `div`s in the `.html` files
+- Redundant data `div`s in the `.html` files, inside the `split` class
   - Consider splitting the blocks inside `@for` loops (easy once we introduce the computed)
+  - Blocks of type { title: string; data: number }
 - Use of `any`
   - Consider replacing with proper typing, that's what TypeScript is for
+- Raw `olympicUrl` in both pages
+  - Consider using it only once in a service file along with the Http calls
+- Unused errors
+  - Consider either displaying the error message to the user, or handle errors
+- Charts are never destroyed
+- Unused import `Router` in `country.component.ts`
+- Obsolete `README` file
+  - Update it with what the project really has/does
+- Obsolete `package.json`
+  - Remove unused packages
+- Incorrect country unhandled
+  - Handle errors, point to `not-found`
+- No accessibility - Cannot navigate the website without the mouse
+  - Consider adding more accessbility
+- Unused `.heading` class in `src/styles.scss`
+  - Either add a heading if relevant, or remove the class
+- Redundant definition of `.center` in `not-found`
+  - Rename the class in `not-found` and add it to the HTML file
+  - Delete the `.center` in `not-found` if not necessary
+- Unused `pipe()` across both pages
+  - Either use it to format the received data or remove them
+- Use of two `subscribe` calls, and the second call depends on the first
+- Unnecessary type conversion on athlete and medal counts in `country.component.ts` - type in JSON is already a number
