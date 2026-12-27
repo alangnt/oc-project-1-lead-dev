@@ -1,4 +1,6 @@
-# Identified issues
+# Architecture Notes
+
+## Identified issues
 
 - Stale `.gitkeep` in `src/assets`
 - Project is under Angular 18, who has a lot vulnerabilities
@@ -51,3 +53,37 @@
   - Consider adding a list of links for each of the Pie chart's countries and their medals count from the homepage, to be able to both read them out and access them easily with the keyboard
 - Deprecated `subscribe` signatures (callbacks passed by position)
   - Consider moving to a modern object with named keys: `next:` and `error:`
+
+## Proposed Architecture
+
+Angular projects benefit from a commonly used architecture, prone to a constant scaling over time.
+
+Here's my proposed architecture:
+
+```text
+src/app/
+  ├── components/  
+  ├── pages/  
+  ├── services/  
+  └── models/
+```
+
+1. Components
+
+Would contain all reusable components, like the `split` containers in both `home` and `country` pages.
+
+2. Pages
+
+Would contain all pages. I define a page as a component that is defined in the `app-routing.module.ts` file.
+
+3. Services
+
+Would contain API calls and regroup them into reusable functions.
+
+4. Models
+
+Would contain types used in the project.
+
+### Why not a `modules` folder?
+
+Modules are deprecated. As we migrate to a new version of Angular, the modules will be removed in favor of services files.
