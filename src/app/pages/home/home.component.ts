@@ -2,12 +2,14 @@ import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
+import { HeaderComponent } from '../../components/header/header.component';
 
 @Component({
     selector: 'app-home',
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [HeaderComponent]
 })
 export class HomeComponent implements OnInit {
   private olympicUrl = './assets/mock/olympic.json';
@@ -15,7 +17,6 @@ export class HomeComponent implements OnInit {
   public totalCountries: number = 0
   public totalJOs: number = 0
   public error!:string
-  titlePage: string = "Medals per Country";
 
   constructor(private router: Router, private http:HttpClient) { }
 
@@ -68,4 +69,3 @@ export class HomeComponent implements OnInit {
     this.pieChart = pieChart;
   }
 }
-

@@ -1,20 +1,21 @@
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, signal} from '@angular/core';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import Chart from 'chart.js/auto';
-
+import { HeaderComponent } from '../../components/header/header.component';
 
 @Component({
     selector: 'app-country',
     templateUrl: './country.component.html',
     styleUrls: ['./country.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink]
+    imports: [RouterLink, HeaderComponent]
 })
 export class CountryComponent implements OnInit {
+  protected pageTitle = signal<string>("");
+
   private olympicUrl = './assets/mock/olympic.json';
   public lineChart!: Chart<"line", string[], number>;
-  public titlePage: string = '';
   public totalEntries: any = 0;
   public totalMedals: number = 0;
   public totalAthletes: number = 0;
@@ -30,7 +31,7 @@ export class CountryComponent implements OnInit {
       (data) => {
         if (data && data.length > 0) {
           const selectedCountry = data.find((i: any) => i.country === countryName);
-          this.titlePage = selectedCountry.country;
+          this.pageTitle.set(selectedCountry.country);
           const participations = selectedCountry?.participations.map((i: any) => i);
           this.totalEntries = participations?.length ?? 0;
           const years = selectedCountry?.participations.map((i: any) => i.year) ?? [];
