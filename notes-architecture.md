@@ -2,7 +2,7 @@
 
 ## Identified issues
 
-- [ ] Stale `.gitkeep` in `src/assets`
+- [x] Stale `.gitkeep` in `src/assets`
 - [ ] Project is under Angular 18, who has a lot vulnerabilities
   - [ ] Consider updating to Angular 21/22
 - [ ] Pages spec files are still default, they don't test anything
