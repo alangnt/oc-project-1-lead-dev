@@ -7,8 +7,8 @@
   -> Migrated to Angular 22
 - [ ] Pages spec files are still default, they don't test anything
   - [ ] Consider adding relevant tests
-- [ ] Obsolete `app` spec file
-  - [ ] Update it
+- [x] Obsolete `app` spec file
+  -> Updated it as I migrated to Vitest
 - [ ] In `src/assets/images`, `teleSport.png` is 168K and not used across the website
   - [ ] Either use it or delete the image
   - [ ] Consider using a `.webp` file instead if we use it
