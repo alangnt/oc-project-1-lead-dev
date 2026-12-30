@@ -1,6 +1,6 @@
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit, ChangeDetectionStrategy, signal, computed} from '@angular/core';
-import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { HeaderComponent } from '../../components/header/header.component';
 import { TotalCardComponent } from "../../components/total-card/total-card.component";
@@ -28,7 +28,7 @@ export class CountryComponent implements OnInit {
     { title: "Total number of athletes", value: this.totalAthletes() },
   ]);
 
-  constructor(private route: ActivatedRoute, private router: Router, private http: HttpClient) {
+  constructor(private route: ActivatedRoute, private http: HttpClient) {
   }
 
   ngOnInit() {

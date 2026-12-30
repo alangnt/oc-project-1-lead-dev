@@ -2,13 +2,11 @@
 
 ## Identified issues
 
-- [x] Stale `.gitkeep` in `src/assets`
-- [x] Project is under Angular 18, who has a lot vulnerabilities
-  -> Migrated to Angular 22
+- [x] Stale `.gitkeep` in `src/assets` -> removed it
+- [x] Project is under Angular 18, who has a lot of vulnerabilities -> Migrated to Angular 22
 - [ ] Pages spec files are still default, they don't test anything
   - [ ] Consider adding relevant tests
-- [x] Obsolete `app` spec file
-  -> Updated it as I migrated to Vitest
+- [x] Obsolete `app` spec file -> Updated it as I migrated to Vitest
 - [ ] In `src/assets/images`, `teleSport.png` is 168K and not used across the website
   - [ ] Either use it or delete the image
   - [ ] Consider using a `.webp` file instead if we use it
@@ -29,7 +27,7 @@
 - [ ] Charts are never destroyed, so building a second one on the same canvas throws an error
   - [ ] Consider calling `chart?.destroy()` before generating another one
   - [ ] Destroy the chart in a `ngOnDestroy`, so it destroys it on leaving the page
-- [ ] Unused import `Router` in `country.component.ts`
+- [x] Unused import `Router` in `country.component.ts` -> removed it
 - [ ] Obsolete `README` file
   - [ ] Update it with what the project really has/does
 - [ ] Obsolete `package.json`
