@@ -10,11 +10,11 @@
 - [ ] In `src/assets/images`, `teleSport.png` is 168K and not used across the website
   - [ ] Either use it or delete the image
   - [ ] Consider using a `.webp` file instead if we use it
-- [ ] `console.log`s left in the project. 
-  - [ ] Good for development, don't forget to remove them
-- [ ] The Http calls happen in the components
-  - [ ] Consider creating a service that will handle calls
-  - [ ] Once it's done, use signals/computed to fetch the data
+- [x] `console.log`s left in the project -> removed them
+  - [x] Good for development, don't forget to remove them
+- [x] The Http calls happen in the components -> created an `olympics` service
+  - [x] Consider creating a service that will handle calls
+  - [x] Once it's done, fetch the data from the `ngOnInit`
 - [ ] Redundant data `div`s in the `.html` files, inside the `split` class
   - [ ] Consider splitting the blocks inside `@for` loops (easy once we introduce the computed)
   - [ ] Blocks of type { title: string; data: number }
