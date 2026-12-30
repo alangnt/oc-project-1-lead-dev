@@ -34,8 +34,8 @@
   - [ ] Remove unused packages
 - [ ] Incorrect country unhandled
   - [ ] Handle errors, point to `not-found`
-- [ ] Unused `.heading` class in `src/styles.scss`
-  - [ ] Either add a heading if relevant, or remove the class
+- [x] Unused `.heading` class in `src/styles.scss` -> removed the class
+  - [x] Either add a heading if relevant, or remove the class
 - [ ] Redundant definition of `.center` in `not-found`
   - [ ] Rename the class in `not-found` and add it to the HTML file
   - [ ] Delete the `.center` in `not-found` if not necessary
