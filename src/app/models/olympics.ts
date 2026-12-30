@@ -6,7 +6,7 @@ interface Participation {
   athleteCount: number;
 }
 
-interface OlympicCountry {
+export interface OlympicsCountry {
   id: number;
   country: string;
   participations: Participation[];
