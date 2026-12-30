@@ -45,8 +45,8 @@
   - [ ] Consider using a `switchMap` on the `route` subscription so it does an Http call every time its value changes
 - [ ] Unnecessary type conversion on athlete and medal counts in `country.component.ts` - type in JSON is already a number
   - [ ] Consider summing the numbers directly
-- [ ] Use of `{{ pieChart }}` and `{{ lineChart }}` between `canvas` tags
-  - [ ] Consider removing them so we don't end up with a screen reader reading out "object Object"
+- [x] Use of `{{ pieChart }}` and `{{ lineChart }}` between `canvas` tags -> removed them
+  - [x] Consider removing them so we don't end up with a screen reader reading out "object Object"
 - [ ] Unable to read charts data from a screen reader and access countries data from the keyboard
   - [ ] Consider adding a list of links for each of the Pie chart's countries and their medals count from the homepage, to be able to both read them out and access them easily with the keyboard
 - [ ] Deprecated `subscribe` signatures (callbacks passed by position)
