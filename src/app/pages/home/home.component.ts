@@ -1,9 +1,11 @@
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit, ChangeDetectionStrategy, computed, signal} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, computed, signal, inject} from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { HeaderComponent } from '../../components/header/header.component';
 import { TotalCardComponent } from '../../components/total-card/total-card.component';
+import {OlympicsService} from "../../services/olympics/olympics.service";
+import {OlympicsCountry} from "../../models/olympics";
 
 @Component({
   selector: 'app-home',
@@ -13,12 +15,15 @@ import { TotalCardComponent } from '../../components/total-card/total-card.compo
   imports: [HeaderComponent, TotalCardComponent]
 })
 export class HomeComponent implements OnInit {
+  private olympicsService = inject(OlympicsService);
+
   private totalCountries = signal<number>(0);
   private totalJOs = signal<number>(0);
 
+  protected errorMessage = signal<string | null>(null);
+
   private olympicUrl = './assets/mock/olympic.json';
   public pieChart!: Chart<"pie", number[], string>;
-  public error!: string
 
   protected totalCards = computed<{ title: string;  value: number }[]>(() => [
     { title: "Number of countries", value: this.totalCountries() },
@@ -28,23 +33,20 @@ export class HomeComponent implements OnInit {
   constructor(private router: Router, private http:HttpClient) { }
 
   ngOnInit() {
-    this.http.get<any[]>(this.olympicUrl).pipe().subscribe(
-      (data) => {
-        console.log(`Liste des données : ${JSON.stringify(data)}`);
-        if (data && data.length > 0) {
-          this.totalJOs.set(Array.from(new Set(data.map((i: any) => i.participations.map((f: any) => f.year)).flat())).length);
-          const countries: string[] = data.map((i: any) => i.country);
-          this.totalCountries.set(countries.length);
-          const medals = data.map((i: any) => i.participations.map((i: any) => (i.medalsCount)));
-          const sumOfAllMedalsYears = medals.map((i) => i.reduce((acc: any, i: any) => acc + i, 0));
-          this.buildPieChart(countries, sumOfAllMedalsYears);
-        }
+    this.olympicsService.getOlympicsData().subscribe({
+      next: (data: OlympicsCountry[]) => {
+        const totalJOsList = new Set(data.map(country => country.participations.map(participation => participation.year))).size;
+        const countriesList = data.map(country => country.country);
+        const medalsCountList = data.map(country => country.participations.map(participation => participation.medalsCount));
+        const sumMedalsCount = medalsCountList.map(medalsCount => medalsCount.reduce((count, medalsCount) => count + medalsCount, 0));
+
+        this.totalJOs.set(totalJOsList);
+        this.totalCountries.set(countriesList.length);
+
+        this.buildPieChart(countriesList, sumMedalsCount);
       },
-      (error:HttpErrorResponse) => {
-        console.log(`erreur : ${error}`);
-        this.error = error.message
-      }
-    )
+      error: (error: HttpErrorResponse) => this.errorMessage.set(error.message)
+    });
   }
 
   buildPieChart(countries: string[], sumOfAllMedalsYears: number[]) {
