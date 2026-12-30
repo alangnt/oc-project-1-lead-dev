@@ -15,9 +15,9 @@
 - [x] The Http calls happen in the components -> created an `olympics` service
   - [x] Consider creating a service that will handle calls
   - [x] Once it's done, fetch the data from the `ngOnInit`
-- [ ] Redundant data `div`s in the `.html` files, inside the `split` class
-  - [ ] Consider splitting the blocks inside `@for` loops (easy once we introduce the computed)
-  - [ ] Blocks of type { title: string; data: number }
+- [x] Redundant data `div`s in the `.html` files, inside the `split` class -> created a `total-card` component
+  - [x] Consider splitting the blocks inside `@for` loops (easy once we introduce the computed)
+  - [x] Blocks of type { title: string; data: number } -> went with { title: string; value: number }
 - [ ] Use of `any`
   - [ ] Consider replacing with proper typing, that's what TypeScript is for
 - [x] Raw `olympicUrl` in both pages -> declared once in the shared service file
