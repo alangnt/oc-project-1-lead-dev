@@ -1,11 +1,11 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit, ChangeDetectionStrategy, computed, signal, inject} from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, ChangeDetectionStrategy, computed, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { HeaderComponent } from '../../components/header/header.component';
 import { TotalCardComponent } from '../../components/total-card/total-card.component';
-import {OlympicsService} from "../../services/olympics/olympics.service";
-import {OlympicsCountry} from "../../models/olympics";
+import { OlympicsService } from "../../services/olympics/olympics.service";
+import { OlympicsCountry } from "../../models/olympics";
 
 @Component({
   selector: 'app-home',
@@ -22,7 +22,6 @@ export class HomeComponent implements OnInit {
 
   protected errorMessage = signal<string | null>(null);
 
-  private olympicUrl = './assets/mock/olympic.json';
   public pieChart!: Chart<"pie", number[], string>;
 
   protected totalCards = computed<{ title: string;  value: number }[]>(() => [
@@ -30,7 +29,7 @@ export class HomeComponent implements OnInit {
     { title: "Number of JOs", value: this.totalJOs() },
   ]);
 
-  constructor(private router: Router, private http:HttpClient) { }
+  constructor(private router: Router) { }
 
   ngOnInit() {
     this.olympicsService.getOlympicsData().subscribe({
