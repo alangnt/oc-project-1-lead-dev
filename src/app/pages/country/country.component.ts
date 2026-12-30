@@ -6,10 +6,10 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { TotalCardComponent } from "../../components/total-card/total-card.component";
 
 @Component({
-    selector: 'app-country',
-    templateUrl: './country.component.html',
-    styleUrls: ['./country.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-country',
+  templateUrl: './country.component.html',
+  styleUrls: ['./country.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, HeaderComponent, TotalCardComponent]
 })
 export class CountryComponent implements OnInit {

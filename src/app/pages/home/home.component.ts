@@ -6,11 +6,11 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { TotalCardComponent } from '../../components/total-card/total-card.component';
 
 @Component({
-    selector: 'app-home',
-    templateUrl: './home.component.html',
-    styleUrls: ['./home.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [HeaderComponent, TotalCardComponent]
+  selector: 'app-home',
+  templateUrl: './home.component.html',
+  styleUrls: ['./home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HeaderComponent, TotalCardComponent]
 })
 export class HomeComponent implements OnInit {
   private totalCountries = signal<number>(0);
