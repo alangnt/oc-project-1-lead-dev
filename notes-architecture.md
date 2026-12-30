@@ -20,8 +20,8 @@
   - [ ] Blocks of type { title: string; data: number }
 - [ ] Use of `any`
   - [ ] Consider replacing with proper typing, that's what TypeScript is for
-- [ ] Raw `olympicUrl` in both pages
-  - [ ] Consider using it only once in a service file along with the Http calls
+- [x] Raw `olympicUrl` in both pages -> declared once in the shared service file
+  - [x] Consider using it only once in a service file along with the Http calls
 - [ ] Unused errors
   - [ ] Consider either displaying the error message to the user, or handle errors
 - [ ] Charts are never destroyed, so building a second one on the same canvas throws an error
@@ -49,8 +49,8 @@
   - [x] Consider removing them so we don't end up with a screen reader reading out "object Object"
 - [ ] Unable to read charts data from a screen reader and access countries data from the keyboard
   - [ ] Consider adding a list of links for each of the Pie chart's countries and their medals count from the homepage, to be able to both read them out and access them easily with the keyboard
-- [ ] Deprecated `subscribe` signatures (callbacks passed by position)
-  - [ ] Consider moving to a modern object with named keys: `next:` and `error:`
+- [x] Deprecated `subscribe` signatures (callbacks passed by position) -> now using the modern keys
+  - [x] Consider moving to a modern object with named keys: `next:` and `error:`
 
 ## Proposed Architecture
 
