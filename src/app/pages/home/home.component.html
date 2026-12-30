@@ -5,14 +5,9 @@
     <app-header title="Medals per Country"></app-header>
 
     <div class="split">
-      <div>
-        <p>Number of countries</p>
-        <p>{{ totalCountries }}</p>
-      </div>
-      <div>
-        <p>Number of JOs</p>
-        <p>{{ totalJOs }}</p>
-      </div>
+      @for (card of totalCards(); track card.title) {
+        <app-total-card [title]="card.title" [value]="card.value"></app-total-card>
+      }
     </div>
   </div>
   <canvas id="DashboardPieChart">{{ pieChart }}</canvas>

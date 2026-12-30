@@ -3,20 +3,12 @@
     <app-header [title]="pageTitle()"></app-header>
 
     <div class="split">
-      <div>
-        <p>Number of entries</p>
-        <p>{{ totalEntries }}</p>
-      </div>
-      <div>
-        <p>Total Number of medals</p>
-        <p>{{ totalMedals }}</p>
-      </div>
-      <div>
-        <p>Total Number of athletes</p>
-        <p>{{ totalAthletes }}</p>
-      </div>
+      @for (card of totalCards(); track card.title) {
+        <app-total-card [title]="card.title" [value]="card.value"></app-total-card>
+      }
     </div>
   </div>
+
   <div class="chart-container wrapper-container">
     <div class="container">
       <canvas id="countryChart">{{ lineChart }}</canvas>

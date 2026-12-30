@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   imports: [],
@@ -7,4 +7,6 @@ import { Component } from '@angular/core';
   templateUrl: './total-card.component.html',
 })
 export class TotalCardComponent {
+  title = input.required<string>();
+  value = input.required<number>();
 }
